@@ -1,0 +1,5 @@
+E:
+cd E:\phitron_ai_ml_all_files
+git add .
+git commit -m "Update course files"
+git push
