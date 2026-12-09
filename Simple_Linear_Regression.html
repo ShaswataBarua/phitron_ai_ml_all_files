@@ -1,0 +1,2174 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>সহজ ভাষায় সিম্পল লিনিয়ার রিগ্রেশন — অডিটেড ইন্টারেক্টিভ ল্যাব</title>
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-card: #111827;
+      --bg-elevated: #1e293b;
+      --bg-code: #090f1d;
+      --border: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --indigo-solid: #4f46e5;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'SolaimanLipi', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    code, pre, .font-mono {
+      font-family: ui-monospace, 'Cascadia Code', 'Fira Code', Consolas, monospace;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* ================= HEADER ================= */
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1.15rem 1rem;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+    }
+
+    .badge-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(129, 140, 248, 0.18);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      color: #c7d2fe;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.45rem;
+    }
+
+    header h1 {
+      font-size: clamp(1.3rem, 2.8vw, 1.95rem);
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    header p {
+      color: #cbd5e1;
+      font-size: 0.94rem;
+      margin-top: 0.25rem;
+    }
+
+    .step-badge-box {
+      background: rgba(30, 41, 59, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.45rem 0.95rem;
+      text-align: center;
+      min-width: 112px;
+    }
+
+    .step-badge-box .label {
+      font-size: 0.74rem;
+      color: var(--cyan);
+    }
+
+    .step-badge-box .val {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* ================= TOP PROGRESS & STEP NAV (ZERO OVERLAP) ================= */
+    .step-nav-bar {
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      z-index: 20;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: #1e293b;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 11.11%;
+      background: linear-gradient(90deg, var(--indigo), var(--cyan), var(--emerald));
+      transition: width 0.3s ease;
+    }
+
+    .nav-scroll {
+      overflow-x: auto;
+      padding: 0.65rem 1rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .step-pills {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: max-content;
+    }
+
+    .step-pill {
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.45rem 0.9rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      min-height: 36px;
+    }
+
+    .step-pill:hover {
+      color: #fff;
+      border-color: var(--indigo);
+    }
+
+    .step-pill.active {
+      background: var(--indigo-solid);
+      color: #fff;
+      border-color: var(--indigo);
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.45);
+    }
+
+    .step-pill.done {
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #a7f3d0;
+    }
+
+    /* ================= MAIN & CARDS ================= */
+    main {
+      flex: 1;
+      padding: 1.4rem 1rem 2.5rem;
+    }
+
+    .step-section {
+      display: none;
+    }
+
+    .step-section.active {
+      display: block;
+      animation: fadeStep 0.25s ease;
+    }
+
+    @keyframes fadeStep {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.2rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .step-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 0.15rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.45rem;
+    }
+
+    h2 {
+      font-size: clamp(1.22rem, 2.4vw, 1.62rem);
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.45rem;
+    }
+
+    h3 {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 0.65rem;
+    }
+
+    p {
+      color: #cbd5e1;
+      margin-bottom: 0.55rem;
+    }
+
+    /* ================= RESPONSIVE GRIDS ================= */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.2rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .grid-12 {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 1.2rem;
+    }
+
+    .col-5 { grid-column: span 5; }
+    .col-7 { grid-column: span 7; }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.7rem;
+    }
+
+    @media (max-width: 960px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-12 { grid-template-columns: 1fr; }
+      .col-5, .col-7 { grid-column: span 1; }
+      .metrics-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 680px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .card { padding: 1rem; }
+    }
+
+    /* ================= STRICT FIXED-HEIGHT CANVAS WRAPPER ================= */
+    .canvas-wrap {
+      width: 100%;
+      height: 320px;
+      position: relative;
+      overflow: hidden;
+      background: #090f1d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .canvas-wrap.h-280 {
+      height: 280px;
+    }
+
+    .canvas-wrap.h-240 {
+      height: 240px;
+    }
+
+    .canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ================= TABLES ================= */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 0.55rem 0.65rem;
+      text-align: center;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    th {
+      background: #1e293b;
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.highlight-row {
+      background: rgba(56, 189, 248, 0.18);
+    }
+
+    /* ================= BUTTONS & INPUTS ================= */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
+      margin-top: 0.75rem;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.55rem 1rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-height: 42px;
+    }
+
+    .btn-primary { background: var(--indigo-solid); color: #fff; }
+    .btn-primary:hover { background: #4338ca; }
+
+    .btn-emerald { background: #059669; color: #fff; }
+    .btn-emerald:hover { background: #047857; }
+
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-amber:hover { background: #b45309; }
+
+    .btn-rose { background: #e11d48; color: #fff; }
+    .btn-rose:hover { background: #be123c; }
+
+    .btn-ghost {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .slider-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.8rem 0.95rem;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.4rem;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      height: 8px;
+    }
+
+    select {
+      background: var(--bg-code);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.5rem 0.8rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      min-height: 42px;
+    }
+
+    /* ================= CODE BLOCKS ================= */
+    .code-card {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 0.75rem;
+    }
+
+    .code-title {
+      background: #1e293b;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    pre.code-body {
+      padding: 0.8rem 0.95rem;
+      overflow-x: auto;
+      font-size: 0.83rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+
+    .code-line {
+      padding: 0.1rem 0.45rem;
+      border-left: 3px solid transparent;
+      border-radius: 4px;
+      transition: background 0.18s ease;
+    }
+
+    .code-line.active-line {
+      background: rgba(56, 189, 248, 0.24);
+      border-left-color: var(--cyan);
+      color: #ffffff;
+    }
+
+    .ln {
+      display: inline-block;
+      width: 1.5rem;
+      color: #64748b;
+      user-select: none;
+    }
+
+    /* ================= FORMULA, CALLOUTS, METRICS ================= */
+    .formula-box {
+      background: rgba(129, 140, 248, 0.14);
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      text-align: center;
+      margin: 0.8rem 0;
+    }
+
+    .formula-box .eq {
+      font-family: ui-monospace, 'Fira Code', Consolas, monospace;
+      font-size: clamp(0.98rem, 2.1vw, 1.25rem);
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    .callout {
+      background: rgba(52, 211, 153, 0.12);
+      border-left: 4px solid var(--emerald);
+      border-radius: 8px;
+      padding: 0.75rem 0.95rem;
+      margin-top: 0.75rem;
+      color: #d1fae5;
+      font-size: 0.92rem;
+    }
+
+    .callout.warn {
+      background: rgba(251, 191, 36, 0.12);
+      border-left-color: var(--amber);
+      color: #fef3c7;
+    }
+
+    .callout.danger {
+      background: rgba(251, 113, 133, 0.12);
+      border-left-color: var(--rose);
+      color: #ffe4e6;
+    }
+
+    .metric-tile {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.6rem;
+      text-align: center;
+    }
+
+    .metric-tile .m-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .metric-tile .m-val {
+      font-family: ui-monospace, 'Fira Code', Consolas, monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 0.15rem;
+    }
+
+    .array-visual {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.65rem;
+    }
+
+    .array-cell {
+      flex: 1 1 56px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem;
+      text-align: center;
+      font-family: ui-monospace, Consolas, monospace;
+      transition: all 0.2s ease;
+    }
+
+    .array-cell.filled {
+      border-color: var(--emerald);
+      background: rgba(52, 211, 153, 0.15);
+      color: #a7f3d0;
+    }
+
+    .array-cell.current {
+      border-color: var(--cyan);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+      transform: translateY(-2px);
+    }
+
+    /* ================= TERMINAL ================= */
+    .terminal {
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 0.8rem 0.95rem;
+      font-family: ui-monospace, 'Fira Code', Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--emerald);
+      height: 180px;
+      overflow-y: auto;
+      line-height: 1.55;
+    }
+
+    /* ================= QUIZ ================= */
+    .quiz-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .quiz-q {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #fff;
+      margin-bottom: 0.75rem;
+    }
+
+    .quiz-opts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+
+    @media (max-width: 680px) {
+      .quiz-opts { grid-template-columns: 1fr; }
+    }
+
+    .quiz-opt {
+      text-align: left;
+      background: var(--bg-card);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      min-height: 44px;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--cyan);
+      background: #1e293b;
+    }
+
+    .quiz-opt.correct {
+      background: rgba(52, 211, 153, 0.2);
+      border-color: var(--emerald);
+      color: #a7f3d0;
+    }
+
+    .quiz-opt.wrong {
+      background: rgba(251, 113, 133, 0.2);
+      border-color: var(--rose);
+      color: #fecdd3;
+    }
+
+    .quiz-exp {
+      margin-top: 0.65rem;
+      display: none;
+    }
+
+    /* ================= BOTTOM NAV ================= */
+    .bottom-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    footer {
+      background: #020617;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 0.95rem;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header>
+    <div class="container header-inner">
+      <div>
+        <div class="badge-top">🎓 ১০০% অফলাইন • অডিটেড ও বাগ-ফ্রি বাংলা মেশিন লার্নিং ল্যাব</div>
+        <h1>সহজ ভাষায় সিম্পল লিনিয়ার রিগ্রেশন (Simple Linear Regression)</h1>
+        <p>শুরু থেকে শেষ পর্যন্ত — ডেটাসেট, ফর্মুলা, কস্ট ফাংশন, গ্রেডিয়েন্ট ডিসেন্ট ও পাইথন কোড অ্যানিমেশনসহ হাতে-কলমে শিখুন।</p>
+      </div>
+      <div class="step-badge-box">
+        <div class="label">বর্তমান ধাপ</div>
+        <div class="val" id="headerStepText">ধাপ ১ / ৯</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= PROGRESS & STEP NAVIGATOR ================= -->
+  <div class="step-nav-bar" id="stepNavBar">
+    <div class="progress-track">
+      <div class="progress-fill" id="progressBar"></div>
+    </div>
+    <div class="container nav-scroll">
+      <div class="step-pills" id="stepPills"></div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="container" id="mainContent">
+
+    <!-- ==================== ধাপ ১ ==================== -->
+    <section id="step-1" class="step-section active">
+      <div class="card">
+        <div class="step-tag">ধাপ ১ / ৯</div>
+        <h2>ডেটা পরিচিতি ও স্ক্যাটার প্লট (Data Preparation)</h2>
+        <p>
+          মেশিন লার্নিং-এর প্রথম ধাপ হলো ডেটা বোঝা। আমাদের নোটবুকের ডেটাসেটে ৫ জন কর্মীর কাজের অভিজ্ঞতা (<strong>X</strong> — বছর) এবং তাদের বেতন (<strong>y</strong> — হাজার টাকায়) দেওয়া আছে।
+          এখানে <code style="color:var(--cyan)">X</code> হলো <strong>Input Feature</strong> এবং <code style="color:var(--emerald)">y</code> হলো <strong>Target Value</strong>।
+        </p>
+      </div>
+
+      <div class="grid-12">
+        <div class="card col-5">
+          <h3>📊 আমাদের ডেটাসেট (m = 5টি উদাহরণ)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ইনডেক্স (i)</th>
+                  <th>অভিজ্ঞতা X[i] (বছর)</th>
+                  <th>বেতন y[i] (হাজার)</th>
+                </tr>
+              </thead>
+              <tbody id="step1TableBody">
+                <tr data-idx="0"><td>0</td><td>1</td><td>15k</td></tr>
+                <tr data-idx="1"><td>1</td><td>3</td><td>35k</td></tr>
+                <tr data-idx="2"><td>2</td><td>4</td><td>45k</td></tr>
+                <tr data-idx="3"><td>3</td><td>6</td><td>65k</td></tr>
+                <tr data-idx="4"><td>4</td><td>7</td><td>75k</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="code-card">
+            <div class="code-title"><span>Python (NumPy, Matplotlib, Seaborn)</span><span>ডেটা ও প্লট</span></div>
+            <pre class="code-body">import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+X = np.array([1, 3, 4, 6, 7])       # অভিজ্ঞতা (Feature)
+y = np.array([15, 35, 45, 65, 75])  # বেতন (Target)
+
+sns.scatterplot(x=X, y=y)
+plt.xlabel("Years of Experience")
+plt.ylabel("Salary (k)")
+plt.show()</pre>
+          </div>
+        </div>
+
+        <div class="card col-7">
+          <h3>✨ অ্যানিমেটেড স্ক্যাটার প্লট (Experience vs Salary)</h3>
+          <div class="canvas-wrap">
+            <canvas id="canvasStep1"></canvas>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btnAnimStep1">▶️ অ্যানিমেশন চালু / রিপ্লে করুন</button>
+            <button class="btn btn-ghost" id="btnShowAllStep1">🔄 সব বিন্দু দেখান</button>
+          </div>
+          <div class="callout" id="step1Status">
+            লক্ষ্য করুন: অভিজ্ঞতা (X) যত বাড়ছে, বেতন (y) ঠিক একই অনুপাতে বাড়ছে। একে <strong>পজিটিভ লিনিয়ার কোরিলেশন</strong> বলে — অর্থাৎ একটি সরলরেখা দিয়ে এদের সম্পর্ক প্রকাশ করা সম্ভব!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ধাপ ২ ==================== -->
+    <section id="step-2" class="step-section">
+      <div class="card">
+        <div class="step-tag">ধাপ ২ / ৯</div>
+        <h2>প্রেডিকশন ফাংশন ও লুপ অ্যানিমেটর (make_prediction)</h2>
+        <p>লিনিয়ার রিগ্রেশন মডেলটি একটি সরলরেখার সূত্র ব্যবহার করে প্রতিটি অভিজ্ঞতার জন্য বেতন অনুমান (Predict) করে:</p>
+        <div class="formula-box">
+          <div class="eq">f(x) = w · x + b</div>
+        </div>
+        <div class="grid-2">
+          <div class="callout">
+            <strong>w (Weight / ঢাল):</strong> রেখাটি কতটা খাড়া হবে তা নিয়ন্ত্রণ করে। অভিজ্ঞতা ১ বছর বাড়লে বেতন কত বাড়বে, সেটাই <code class="font-mono">w</code>।
+          </div>
+          <div class="callout warn">
+            <strong>b (Bias / শুরুর মান):</strong> রেখাটি y-অক্ষ বরাবর কতটা উপরে বা নিচে থাকবে। অভিজ্ঞতা ০ বছর হলে শুরুর বেতন কত, সেটাই <code class="font-mono">b</code>।
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-12">
+        <div class="card col-5">
+          <h3>💻 পাইথন কোড — লাইন বাই লাইন এক্সিকিউশন</h3>
+          <div class="grid-2" style="margin-bottom:0.75rem;">
+            <div class="slider-box">
+              <div class="slider-head"><span>w</span><span class="font-mono" style="color:var(--cyan)" id="step2WVal">10</span></div>
+              <input type="range" id="step2W" min="0" max="15" step="1" value="10" />
+            </div>
+            <div class="slider-box">
+              <div class="slider-head"><span>b</span><span class="font-mono" style="color:var(--amber)" id="step2BVal">5</span></div>
+              <input type="range" id="step2B" min="0" max="20" step="1" value="5" />
+            </div>
+          </div>
+
+          <div class="code-card">
+            <div class="code-title"><span>make_prediction(X, y, w, b)</span><span id="step2LoopBadge">প্রস্তুত</span></div>
+            <pre class="code-body" id="step2Code">
+<div class="code-line" data-l="0"><span class="ln">1</span>def make_prediction(X, y, w, b):</div>
+<div class="code-line" data-l="1"><span class="ln">2</span>  m = X.shape[0]</div>
+<div class="code-line" data-l="2"><span class="ln">3</span>  pred_list = np.zeros((m,))</div>
+<div class="code-line" data-l="3"><span class="ln">4</span>  for i in range(m):</div>
+<div class="code-line" data-l="4"><span class="ln">5</span>    pred_list[i] = w * X[i] + b</div>
+<div class="code-line" data-l="5"><span class="ln">6</span>  return pred_list</div></pre>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btnStep2Play">▶️ অটো লুপ চালান</button>
+            <button class="btn btn-emerald" id="btnStep2Next">⏭️ ১ ধাপ এগোন</button>
+            <button class="btn btn-ghost" id="btnStep2Reset">🔄 রিসেট</button>
+          </div>
+
+          <div class="callout" id="step2Explain">
+            "অটো লুপ চালান" বা "১ ধাপ এগোন" বাটনে ক্লিক করে দেখুন <code class="font-mono">pred_list</code> কীভাবে তৈরি হয়।
+          </div>
+        </div>
+
+        <div class="card col-7">
+          <h3>🧮 pred_list অ্যারে ও লাইভ গ্রাফ</h3>
+          <div class="array-visual" id="step2ArrayVisual"></div>
+          <div class="canvas-wrap h-280" style="margin-top:0.85rem;">
+            <canvas id="canvasStep2"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ধাপ ৩ ==================== -->
+    <section id="step-3" class="step-section">
+      <div class="card">
+        <div class="step-tag">ধাপ ৩ / ৯</div>
+        <h2>হাতে-কলমে w ও b টিউনিং (Manual Parameter Tuning)</h2>
+        <p>
+          নোটবুকে আমরা প্রথমে নিজে নিজে <code class="font-mono">w</code> এবং <code class="font-mono">b</code>-এর মান পরিবর্তন করে দেখেছি রেখাটি ডেটার সাথে কতটা মিলে। নিচের ৪টি প্রিসেট বাটন বা স্লাইডার দিয়ে পরীক্ষা করুন!
+        </p>
+        <div class="btn-row">
+          <button class="btn btn-ghost preset-btn" data-w="0" data-b="0">১. w=0, b=0 (ফ্ল্যাট লাইন)</button>
+          <button class="btn btn-ghost preset-btn" data-w="1" data-b="0">২. w=1, b=0 (খুব কম ঢাল)</button>
+          <button class="btn btn-amber preset-btn" data-w="5" data-b="3">৩. w=5, b=3 (কাছাকাছি)</button>
+          <button class="btn btn-emerald preset-btn" data-w="10" data-b="5">⭐ ৪. w=10, b=5 (পারফেক্ট ফিট!)</button>
+        </div>
+      </div>
+
+      <div class="grid-12">
+        <div class="card col-7">
+          <div class="grid-2" style="margin-bottom:0.85rem;">
+            <div class="slider-box">
+              <div class="slider-head"><span>Weight (w / ঢাল)</span><span class="font-mono" style="color:var(--cyan)" id="step3WVal">5.0</span></div>
+              <input type="range" id="step3W" min="-5" max="20" step="0.5" value="5" />
+            </div>
+            <div class="slider-box">
+              <div class="slider-head"><span>Bias (b / y-ছেদক)</span><span class="font-mono" style="color:var(--amber)" id="step3BVal">3.0</span></div>
+              <input type="range" id="step3B" min="-20" max="30" step="1" value="3" />
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvasStep3"></canvas>
+          </div>
+        </div>
+
+        <div class="card col-5">
+          <h3>📋 লাইভ প্রেডিকশন বনাম আসল বেতন</h3>
+          <div class="callout" id="step3CaseText" style="margin-top:0; margin-bottom:0.85rem;"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>X</th><th>আসল y</th><th>প্রেডিকশন (ŷ)</th><th>ভুল (Error)</th></tr>
+              </thead>
+              <tbody id="step3TableBody"></tbody>
+            </table>
+          </div>
+          <div class="code-card">
+            <div class="code-title"><span>Python Output</span></div>
+            <pre class="code-body" id="step3PrintOut"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ধাপ ৪ ==================== -->
+    <section id="step-4" class="step-section">
+      <div class="card">
+        <div class="step-tag">ধাপ ৪ / ৯</div>
+        <h2>কস্ট ফাংশন বা ভুলের পরিমাপ (compute_cost / MSE)</h2>
+        <p>
+          আমাদের রেখাটি কতটা ভুল বা কতটা সঠিক তা একটি সংখ্যায় প্রকাশ করার জন্য <strong>Cost Function (Mean Squared Error)</strong> ব্যবহার করা হয়। প্রতিটি বিন্দু থেকে রেখার দূরত্বকে (error) বর্গ করে গড় বের করা হয়।
+        </p>
+        <div class="formula-box">
+          <div class="eq">J(w, b) = (1 / 2m) × Σ ( (w·X[i] + b) - y[i] )²</div>
+        </div>
+        <p style="font-size:0.92rem;">
+          <strong>কেন বর্গ (²) ও 2m দিয়ে ভাগ?</strong> বর্গ করলে ঋণাত্মক ভুলগুলো ধনাত্মক হয় এবং বড় ভুল বেশি গুরুত্ব পায়। আর <strong>2m</strong> দিয়ে ভাগ করা হয় যাতে ডেরিভেটিভ নেওয়ার সময় ২ আর ২ কাটাকাটি হয়ে গ্রেডিয়েন্টের সূত্র সহজ হয়ে যায়!
+        </p>
+      </div>
+
+      <div class="grid-12">
+        <div class="card col-7">
+          <div class="grid-2" style="margin-bottom:0.85rem;">
+            <div class="slider-box">
+              <div class="slider-head"><span>w</span><span class="font-mono" style="color:var(--cyan)" id="step4WVal">2.0</span></div>
+              <input type="range" id="step4W" min="0" max="16" step="0.5" value="2" />
+            </div>
+            <div class="slider-box">
+              <div class="slider-head"><span>b</span><span class="font-mono" style="color:var(--amber)" id="step4BVal">1.0</span></div>
+              <input type="range" id="step4B" min="-10" max="20" step="1" value="1" />
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvasStep4"></canvas>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btnStep4Anim">▶️ Error² বর্গক্ষেত্র অ্যানিমেশন</button>
+            <button class="btn btn-emerald" id="btnStep4Best">⭐ সেরা ফিট (w=10, b=5)</button>
+          </div>
+          <div class="callout warn" id="step4CostBanner" style="text-align:center; font-weight:700;"></div>
+        </div>
+
+        <div class="card col-5">
+          <h3>📐 প্রতিটি বিন্দুর Error² হিসাব</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>i</th><th>X[i]</th><th>y[i]</th><th>ŷ[i]</th><th>error</th><th>error²</th></tr>
+              </thead>
+              <tbody id="step4TableBody"></tbody>
+            </table>
+          </div>
+          <div class="code-card">
+            <div class="code-title"><span>Python: compute_cost</span></div>
+            <pre class="code-body">def compute_cost(X, y, w, b):
+  m = X.shape[0]
+  cost = 0.0
+  for i in range(m):
+    prediction = w * X[i] + b
+    error = prediction - y[i]
+    cost = cost + (error ** 2)
+  return cost / (2 * m)</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ধাপ ৫ ==================== -->
+    <section id="step-5" class="step-section">
+      <div class="card">
+        <div class="step-tag">ধাপ ৫ / ৯</div>
+        <h2>U-আকৃতির কস্ট কার্ভ (Cost Function Visualization)</h2>
+        <p>
+          নোটবুকে <code class="font-mono">b = 0</code> স্থির রেখে <code class="font-mono">w</code>-এর মান পরিবর্তন করে <code class="font-mono">J(w)</code> প্লট করলে একটি সুন্দর <strong>U-আকৃতির (Convex)</strong> কার্ভ পাওয়া যায়। মেশিন লার্নিং-এর মূল লক্ষ্য হলো এই U-এর একদম নিচের তলানিতে পৌঁছানো!
+        </p>
+        <div class="slider-box" style="margin-top:0.75rem;">
+          <div class="slider-head">
+            <span>w পরিবর্তন করে বলটি গড়িয়ে দেখুন (b = 0 স্থির):</span>
+            <span class="font-mono" style="color:var(--cyan)" id="step5WVal">w = 0.0 | Cost = 1312.50</span>
+          </div>
+          <input type="range" id="step5W" min="-20" max="40" step="1" value="0" />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnStep5Scan">🎬 অ্যানিমেশন চালাও (Auto-Scan)</button>
+          <button class="btn btn-emerald" id="btnStep5Min">🎯 সর্বনিম্ন বিন্দুতে যান</button>
+          <button class="btn btn-ghost" id="btnStep5Range">🔍 রেঞ্জ বদলান: -20..40 / -100..100</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>📉 U-আকৃতির কস্ট কার্ভ: w বনাম J(w)</h3>
+          <div class="canvas-wrap h-280">
+            <canvas id="canvasStep5Cost"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <h3>📈 অনুরূপ রিগ্রেশন লাইন (y = wx)</h3>
+          <div class="canvas-wrap h-280">
+            <canvas id="canvasStep5Line"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ধাপ ৬ ==================== -->
+    <section id="step-6" class="step-section">
+      <div class="card">
+        <div class="step-tag">ধাপ ৬ / ৯</div>
+        <h2>গ্রেডিয়েন্ট বা ঢাল বোঝা (calculate_gradient)</h2>
+        <p>
+          হাতে-কলমে <code class="font-mono">w</code> খোঁজার বদলে কম্পিউটার <strong>গ্রেডিয়েন্ট (ঢাল / Tangent Line)</strong> বের করে বুঝতে পারে কোন দিকে নামলে কস্ট কমবে।
+        </p>
+        <div class="grid-3" style="margin-top:0.7rem;">
+          <div class="callout danger">
+            <strong>ঢাল ঋণাত্মক (-) হলে:</strong> w বাড়াতে হবে (ডানে যাও →)
+          </div>
+          <div class="callout warn">
+            <strong>ঢাল ধনাত্মক (+) হলে:</strong> w কমাতে হবে (বামে যাও ←)
+          </div>
+          <div class="callout">
+            <strong>ঢাল শূন্য (≈ 0) হলে:</strong> সর্বনিম্ন বিন্দুতে পৌঁছেছো! ✓
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-12">
+        <div class="card col-7">
+          <div class="slider-box" style="margin-bottom:0.85rem;">
+            <div class="slider-head">
+              <span>w পরিবর্তন করে স্পর্শক (Tangent Line) দেখুন (b = 5 স্থির):</span>
+              <span class="font-mono" style="color:var(--cyan)" id="step6WVal">w = 3.0</span>
+            </div>
+            <input type="range" id="step6W" min="0" max="20" step="0.5" value="3" />
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvasStep6"></canvas>
+          </div>
+        </div>
+
+        <div class="card col-5">
+          <h3>⚡ লাইভ গ্রেডিয়েন্ট ফলাফল</h3>
+          <div class="grid-2" style="margin-bottom:0.85rem;">
+            <div class="metric-tile">
+              <div class="m-label">dj_dw (w-এর ঢাল)</div>
+              <div class="m-val" id="step6DjDw" style="color:var(--rose)">0.00</div>
+            </div>
+            <div class="metric-tile">
+              <div class="m-label">dj_db (b-এর ঢাল)</div>
+              <div class="m-val" id="step6DjDb" style="color:var(--amber)">0.00</div>
+            </div>
+          </div>
+          <div class="callout" id="step6DirectionBox" style="margin-top:0; margin-bottom:0.85rem;"></div>
+          <div class="code-card">
+            <div class="code-title"><span>Python: calculate_gradient</span></div>
+            <pre class="code-body">def calculate_gradient(X, y, w, b):
+  m = X.shape[0]
+  dj_dw, dj_db = 0.0, 0.0
+  for i in range(m):
+    error = (w * X[i] + b) - y[i]
+    dj_dw += error * X[i]
+    dj_db += error
+  return dj_dw / m, dj_db / m</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ধাপ ৭ ==================== -->
+    <section id="step-7" class="step-section">
+      <div class="card">
+        <div class="step-tag">ধাপ ৭ / ৯</div>
+        <h2>লাইভ গ্রেডিয়েন্ট ডিসেন্ট সিমুলেটর (gradient_descent)</h2>
+        <p>
+          আপডেট সূত্র: <code class="font-mono" style="color:var(--cyan)">w = w - α · dj_dw</code> এবং <code class="font-mono" style="color:var(--emerald)">b = b - α · dj_db</code>।
+          এবার <code class="font-mono">w=0, b=0</code> থেকে শুরু করে কম্পিউটার কীভাবে নিজেই <code class="font-mono">w=10, b=5</code> খুঁজে বের করে তা লাইভ দেখুন!
+        </p>
+
+        <div class="btn-row">
+          <label for="gdAlpha" style="font-weight:600;">লার্নিং রেট (α):</label>
+          <select id="gdAlpha">
+            <option value="0.001">0.001 (ধীর)</option>
+            <option value="0.01" selected>0.01 (আদর্শ — নোটবুক)</option>
+            <option value="0.05">0.05 (দ্রুত)</option>
+            <option value="0.09">0.09 (ওভারশুট / বিস্ফোরণ!)</option>
+          </select>
+
+          <label for="gdSpeed" style="font-weight:600;">গতি:</label>
+          <select id="gdSpeed">
+            <option value="1">ধীর (1 ধাপ/ফ্রেম)</option>
+            <option value="10" selected>স্বাভাবিক (10 ধাপ/ফ্রেম)</option>
+            <option value="50">দ্রুত (50 ধাপ/ফ্রেম)</option>
+          </select>
+
+          <button class="btn btn-emerald" id="btnGdPlay">▶️ চালু করুন</button>
+          <button class="btn btn-primary" id="btnGdStep1">⏭️ ১ ধাপ</button>
+          <button class="btn btn-rose" id="btnGdReset">🔄 রিসেট</button>
+        </div>
+
+        <div class="metrics-grid" style="margin-top:0.95rem;">
+          <div class="metric-tile"><div class="m-label">Iteration</div><div class="m-val" id="gdIter">0</div></div>
+          <div class="metric-tile"><div class="m-label">Weight (w)</div><div class="m-val" id="gdW" style="color:var(--cyan)">0.0000</div></div>
+          <div class="metric-tile"><div class="m-label">Bias (b)</div><div class="m-val" id="gdB" style="color:var(--emerald)">0.0000</div></div>
+          <div class="metric-tile"><div class="m-label">Cost J(w,b)</div><div class="m-val" id="gdCost" style="color:var(--amber)">1312.5000</div></div>
+          <div class="metric-tile"><div class="m-label">dj_dw</div><div class="m-val" id="gdDw" style="color:var(--rose)">-243.00</div></div>
+          <div class="metric-tile"><div class="m-label">dj_db</div><div class="m-val" id="gdDb" style="color:var(--rose)">-47.00</div></div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>১. বেস্ট-ফিট লাইন কনভার্জ হচ্ছে</h3>
+          <div class="canvas-wrap h-240"><canvas id="canvasGdLine"></canvas></div>
+        </div>
+        <div class="card">
+          <h3>২. কস্ট U-কার্ভে বল নামছে</h3>
+          <div class="canvas-wrap h-240"><canvas id="canvasGdCurve"></canvas></div>
+        </div>
+        <div class="card">
+          <h3>৩. লার্নিং কার্ভ (Cost vs Iter)</h3>
+          <div class="canvas-wrap h-240"><canvas id="canvasGdLearning"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>🖥️ লাইভ টার্মিনাল লগ (নোটবুক আউটপুট)</h3>
+          <div class="terminal" id="gdTerminal"></div>
+        </div>
+        <div class="card">
+          <h3>💻 পাইথন কোড: gradient_descent</h3>
+          <div class="code-card" style="margin-top:0;">
+            <pre class="code-body">def gradient_descent(X, y, w_in, b_in, max_iter, alpha=0.01):
+  w, b = w_in, b_in
+  for i in range(max_iter):
+    dj_dw, dj_db = calculate_gradient(X, y, w, b)
+    w = w - alpha * dj_dw
+    b = b - alpha * dj_db
+    cost = compute_cost(X, y, w, b)
+    if i % 100 == 0:
+      print(f"Iteration {i}: Cost {cost:0.4f}, w: {w:0.4f}, b: {b:0.4f}")
+  return w, b</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ধাপ ৮ ==================== -->
+    <section id="step-8" class="step-section">
+      <div class="card">
+        <div class="step-tag">ধাপ ৮ / ৯</div>
+        <h2>চূড়ান্ত ফলাফল ও নতুন বেতন প্রেডিক্টর (Final Results &amp; Prediction)</h2>
+        <p>
+          গ্রেডিয়েন্ট ডিসেন্ট শেষ হওয়ার পর আমাদের অপ্টিমাইজড প্যারামিটার:
+          <strong style="color:var(--cyan)">w_final = 10.0000</strong>, <strong style="color:var(--emerald)">b_final = 5.0000</strong> এবং Final Cost = <strong style="color:var(--amber)">0.0000e+00</strong>।
+        </p>
+      </div>
+
+      <div class="grid-12">
+        <div class="card col-5">
+          <h3>🔮 নতুন বেতন প্রেডিক্টর</h3>
+          <div class="slider-box" style="margin-bottom:0.9rem;">
+            <div class="slider-head">
+              <span>অভিজ্ঞতা (x_new):</span>
+              <span class="font-mono" style="color:var(--cyan)" id="step8XVal">2.0 বছর</span>
+            </div>
+            <input type="range" id="step8X" min="0" max="15" step="0.5" value="2" />
+          </div>
+
+          <div class="formula-box">
+            <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:0.25rem;">হিসাব: f(x) = 10 × x + 5</div>
+            <div class="eq" id="step8FormulaOut">10 × 2.0 + 5 = 25.00 হাজার টাকা</div>
+          </div>
+
+          <div class="code-card">
+            <div class="code-title"><span>Python: নোটবুক উদাহরণ</span></div>
+            <pre class="code-body" id="step8CodeOut">x_new = 2
+prediction = w_final * x_new + b_final
+print(f"Predicted salary for {x_new} years: {prediction:0.2f}k")
+# Output: Predicted salary for 2 years: 25.00k</pre>
+          </div>
+        </div>
+
+        <div class="card col-7">
+          <h3>🎯 বেস্ট-ফিট লাইনে নতুন প্রেডিকশন বিন্দু</h3>
+          <div class="canvas-wrap">
+            <canvas id="canvasStep8"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ধাপ ৯ ==================== -->
+    <section id="step-9" class="step-section">
+      <div class="card">
+        <div class="step-tag">ধাপ ৯ / ৯</div>
+        <h2>নিজেকে যাচাই করো — ৫টি বাংলা কুইজ</h2>
+        <p>পুরো লিনিয়ার রিগ্রেশন টিউটোরিয়ালটি কতটা ভালোভাবে বুঝেছো তা নিচের ৫টি প্রশ্নের উত্তর দিয়ে যাচাই করো।</p>
+        <div class="btn-row">
+          <div class="metric-tile" style="padding:0.45rem 1rem;">
+            <span class="m-label">মোট স্কোর: </span>
+            <span class="m-val" id="quizScore" style="color:var(--emerald)">0 / 5</span>
+          </div>
+          <button class="btn btn-amber" id="btnQuizReset">🔄 কুইজ রিসেট করো</button>
+        </div>
+      </div>
+
+      <div id="quizContainer"></div>
+    </section>
+
+    <!-- ================= BOTTOM PREV / NEXT ================= -->
+    <div class="bottom-nav">
+      <button class="btn btn-ghost" id="btnPrev">⬅️ পূর্ববর্তী ধাপ</button>
+      <span id="bottomStepText" style="font-weight:700; color:var(--text-muted);">ধাপ ১ / ৯</span>
+      <button class="btn btn-primary" id="btnNext">পরবর্তী ধাপ ➡️</button>
+    </div>
+
+  </main>
+
+  <footer>
+    সহজ ভাষায় সিম্পল লিনিয়ার রিগ্রেশন — ১০০% অফলাইন, অডিটেড ও বাগ-ফ্রি বাংলা শিক্ষামূলক ল্যাব
+  </footer>
+
+  <!-- ================= PURE VANILLA JAVASCRIPT ================= -->
+  <script>
+    'use strict';
+
+    // ================= 1. DATASET & CORE MATH =================
+    const X = [1, 3, 4, 6, 7];
+    const Y = [15, 35, 45, 65, 75];
+    const M = X.length;
+
+    const predict = (x, w, b) => w * x + b;
+
+    function computeCost(w, b) {
+      let sum = 0;
+      for (let i = 0; i < M; i++) {
+        const err = (w * X[i] + b) - Y[i];
+        sum += err * err;
+      }
+      return sum / (2 * M);
+    }
+
+    function computeGradient(w, b) {
+      let dw = 0, db = 0;
+      for (let i = 0; i < M; i++) {
+        const err = (w * X[i] + b) - Y[i];
+        dw += err * X[i];
+        db += err;
+      }
+      return { dw: dw / M, db: db / M };
+    }
+
+    // ================= 2. CENTRAL ANIMATION REGISTRY =================
+    const animRegistry = {
+      rafs: new Set(),
+      intervals: new Set(),
+      timeouts: new Set()
+    };
+
+    function regRAF(fn) {
+      const id = requestAnimationFrame((ts) => {
+        animRegistry.rafs.delete(id);
+        fn(ts);
+      });
+      animRegistry.rafs.add(id);
+      return id;
+    }
+
+    function regInterval(fn, ms) {
+      const id = setInterval(fn, ms);
+      animRegistry.intervals.add(id);
+      return id;
+    }
+
+    function regTimeout(fn, ms) {
+      const id = setTimeout(() => {
+        animRegistry.timeouts.delete(id);
+        fn();
+      }, ms);
+      animRegistry.timeouts.add(id);
+      return id;
+    }
+
+    function stopAllAnimations() {
+      animRegistry.rafs.forEach((id) => cancelAnimationFrame(id));
+      animRegistry.rafs.clear();
+      animRegistry.intervals.forEach((id) => clearInterval(id));
+      animRegistry.intervals.clear();
+      animRegistry.timeouts.forEach((id) => clearTimeout(id));
+      animRegistry.timeouts.clear();
+
+      gdRunning = false;
+      const playBtn = document.getElementById('btnGdPlay');
+      if (playBtn) playBtn.textContent = '▶️ চালু করুন';
+    }
+
+    // ================= 3. SAFE FIXED-HEIGHT CANVAS HELPER =================
+    // Strictly reads width ONLY from parentElement.clientWidth and uses fixedHeight
+    // Guarantees ZERO canvas downward growth or browser renderer crash.
+    function getCanvasCtx(canvasId, fixedHeight) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas || !canvas.parentElement) return null;
+
+      const parentW = canvas.parentElement.clientWidth || 500;
+      const w = Math.max(260, Math.min(1100, parentW));
+      const h = fixedHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const targetW = Math.floor(w * dpr);
+      const targetH = Math.floor(h * dpr);
+
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx, w, h };
+    }
+
+    function drawAxes(ctx, w, h, pad, xLabel, yLabel, xMin, xMax, yMin, yMax) {
+      ctx.fillStyle = '#090f1d';
+      ctx.fillRect(0, 0, w, h);
+
+      const plotW = w - pad.l - pad.r;
+      const plotH = h - pad.t - pad.b;
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const gx = pad.l + (plotW * i) / 4;
+        const gy = pad.t + (plotH * i) / 4;
+        ctx.beginPath(); ctx.moveTo(gx, pad.t); ctx.lineTo(gx, h - pad.b); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(w - pad.r, gy); ctx.stroke();
+      }
+
+      // Main axes
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t);
+      ctx.lineTo(pad.l, h - pad.b);
+      ctx.lineTo(w - pad.r, h - pad.b);
+      ctx.stroke();
+
+      // Axis labels
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(xLabel, pad.l + plotW / 2, h - 8);
+
+      ctx.save();
+      ctx.translate(14, pad.t + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(yLabel, 0, 0);
+      ctx.restore();
+
+      // Ticks
+      ctx.font = '11px monospace';
+      for (let i = 0; i <= 4; i++) {
+        const xv = xMin + ((xMax - xMin) * i) / 4;
+        const gx = pad.l + (plotW * i) / 4;
+        ctx.textAlign = 'center';
+        ctx.fillText(Math.round(xv).toString(), gx, h - pad.b + 15);
+
+        const yv = yMax - ((yMax - yMin) * i) / 4;
+        const gy = pad.t + (plotH * i) / 4;
+        ctx.textAlign = 'right';
+        ctx.fillText(Math.round(yv).toString(), pad.l - 6, gy + 4);
+      }
+
+      const toX = (val) => pad.l + ((val - xMin) / (xMax - xMin)) * plotW;
+      const toY = (val) => h - pad.b - ((val - yMin) / (yMax - yMin)) * plotH;
+      return { toX, toY };
+    }
+
+    // ================= 4. NAVIGATION =================
+    const STEP_TITLES = [
+      '১. ডেটা ও প্লট',
+      '২. প্রেডিকশন লুপ',
+      '৩. ম্যানুয়াল টিউনিং',
+      '৪. কস্ট ফাংশন',
+      '৫. U-কার্ভ',
+      '৬. গ্রেডিয়েন্ট',
+      '৭. GD সিমুলেটর',
+      '৮. বেতন প্রেডিক্টর',
+      '৯. কুইজ'
+    ];
+    let currentStep = 1;
+    const visitedSteps = new Set([1]);
+
+    function renderStepPills() {
+      const nav = document.getElementById('stepPills');
+      nav.innerHTML = '';
+      STEP_TITLES.forEach((title, idx) => {
+        const num = idx + 1;
+        const btn = document.createElement('button');
+        btn.className = 'step-pill' + (num === currentStep ? ' active' : (visitedSteps.has(num) ? ' done' : ''));
+        btn.textContent = title;
+        btn.onclick = () => goToStep(num);
+        nav.appendChild(btn);
+      });
+    }
+
+    function goToStep(step) {
+      stopAllAnimations();
+      currentStep = Math.max(1, Math.min(9, step));
+      visitedSteps.add(currentStep);
+
+      document.querySelectorAll('.step-section').forEach((sec, idx) => {
+        sec.classList.toggle('active', idx + 1 === currentStep);
+      });
+
+      const bnNums = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+      const label = `ধাপ ${bnNums[currentStep]} / ৯`;
+      document.getElementById('headerStepText').textContent = label;
+      document.getElementById('bottomStepText').textContent = label;
+      document.getElementById('progressBar').style.width = `${(currentStep / 9) * 100}%`;
+      document.getElementById('btnPrev').disabled = currentStep === 1;
+      document.getElementById('btnNext').disabled = currentStep === 9;
+
+      renderStepPills();
+      requestAnimationFrame(() => redrawCurrentStep());
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('btnPrev').onclick = () => goToStep(currentStep - 1);
+    document.getElementById('btnNext').onclick = () => goToStep(currentStep + 1);
+
+    // ================= 5. STEP 1: ANIMATED SCATTER PLOT =================
+    let step1VisibleCount = 5;
+    let step1PulsePhase = 0;
+
+    function drawStep1(isAnimating = false) {
+      const c = getCanvasCtx('canvasStep1', 320);
+      if (!c) return;
+      const { ctx, w, h } = c;
+      const { toX, toY } = drawAxes(ctx, w, h, { l: 48, r: 24, t: 22, b: 38 }, 'অভিজ্ঞতা (বছর)', 'বেতন (হাজার)', 0, 8, 0, 90);
+
+      for (let i = 0; i < step1VisibleCount; i++) {
+        const px = toX(X[i]), py = toY(Y[i]);
+
+        // Dashed drop lines to axes
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(px, toY(0)); ctx.lineTo(px, py); ctx.lineTo(toX(0), py);
+        ctx.stroke();
+        ctx.restore();
+
+        // Pulsing ring on the newest point during animation
+        if (isAnimating && i === step1VisibleCount - 1) {
+          const ringR = 8 + Math.sin(step1PulsePhase) * 6 + 4;
+          ctx.beginPath();
+          ctx.arc(px, py, ringR, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+          ctx.fill();
+        }
+
+        // Main dot
+        ctx.beginPath();
+        ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        // Coordinate label
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 12px monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`(${X[i]}, ${Y[i]})`, px + 10, py - 6);
+      }
+
+      document.querySelectorAll('#step1TableBody tr').forEach((tr, idx) => {
+        tr.classList.toggle('highlight-row', isAnimating && idx === step1VisibleCount - 1);
+      });
+    }
+
+    document.getElementById('btnAnimStep1').onclick = () => {
+      stopAllAnimations();
+      step1VisibleCount = 0;
+      step1PulsePhase = 0;
+      drawStep1(true);
+
+      let frameTick = 0;
+      const animateLoop = () => {
+        step1PulsePhase += 0.18;
+        frameTick++;
+        if (frameTick % 35 === 1 && step1VisibleCount < M) {
+          step1VisibleCount++;
+        }
+        drawStep1(true);
+        if (step1VisibleCount < M || frameTick < 35 * M + 25) {
+          regRAF(animateLoop);
+        } else {
+          drawStep1(false);
+        }
+      };
+      regRAF(animateLoop);
+    };
+
+    document.getElementById('btnShowAllStep1').onclick = () => {
+      stopAllAnimations();
+      step1VisibleCount = 5;
+      drawStep1(false);
+    };
+
+    // ================= 6. STEP 2: PREDICTION LOOP ANIMATOR =================
+    let step2Idx = -1;
+    let step2Preds = [null, null, null, null, null];
+
+    function renderStep2Visuals() {
+      const wVal = parseFloat(document.getElementById('step2W').value);
+      const bVal = parseFloat(document.getElementById('step2B').value);
+      document.getElementById('step2WVal').textContent = wVal;
+      document.getElementById('step2BVal').textContent = bVal;
+
+      const arrDiv = document.getElementById('step2ArrayVisual');
+      arrDiv.innerHTML = step2Preds.map((val, i) => {
+        const cls = 'array-cell' + (val !== null ? ' filled' : '') + (i === step2Idx ? ' current' : '');
+        return `<div class="${cls}"><div style="font-size:0.72rem;color:var(--text-muted)">pred[${i}]</div><div style="font-weight:700">${val !== null ? val.toFixed(1) : '0.0'}</div></div>`;
+      }).join('');
+
+      const c = getCanvasCtx('canvasStep2', 280);
+      if (!c) return;
+      const { ctx, w, h } = c;
+      const { toX, toY } = drawAxes(ctx, w, h, { l: 46, r: 20, t: 18, b: 36 }, 'অভিজ্ঞতা (X)', 'বেতন (y)', 0, 8, 0, 120);
+
+      // Actual points (faint blue)
+      for (let i = 0; i < M; i++) {
+        ctx.beginPath(); ctx.arc(toX(X[i]), toY(Y[i]), 5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.45)'; ctx.fill();
+      }
+
+      // Predicted points filled so far
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i < M; i++) {
+        if (step2Preds[i] !== null) {
+          const px = toX(X[i]), py = toY(step2Preds[i]);
+          if (!started) { ctx.moveTo(px, py); started = true; } else { ctx.lineTo(px, py); }
+        }
+      }
+      ctx.stroke();
+
+      for (let i = 0; i < M; i++) {
+        if (step2Preds[i] !== null) {
+          const px = toX(X[i]), py = toY(step2Preds[i]);
+          ctx.beginPath(); ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#34d399'; ctx.fill();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+      }
+    }
+
+    function highlightStep2Line(lineNum) {
+      document.querySelectorAll('#step2Code .code-line').forEach(el => {
+        el.classList.toggle('active-line', parseInt(el.dataset.l, 10) === lineNum);
+      });
+    }
+
+    function resetStep2() {
+      stopAllAnimations();
+      step2Idx = -1;
+      step2Preds = [null, null, null, null, null];
+      highlightStep2Line(-1);
+      document.getElementById('step2LoopBadge').textContent = 'প্রস্তুত';
+      document.getElementById('step2Explain').innerHTML = '"অটো লুপ চালান" বা "১ ধাপ এগোন" বাটনে ক্লিক করে দেখুন <code class="font-mono">pred_list</code> কীভাবে তৈরি হয়।';
+      renderStep2Visuals();
+    }
+
+    function advanceStep2() {
+      const wVal = parseFloat(document.getElementById('step2W').value);
+      const bVal = parseFloat(document.getElementById('step2B').value);
+      step2Idx++;
+      if (step2Idx >= M) {
+        highlightStep2Line(5);
+        document.getElementById('step2LoopBadge').textContent = 'সম্পন্ন ✓';
+        document.getElementById('step2Explain').textContent = `লুপ শেষ! ফাংশনটি [${step2Preds.map(v => v.toFixed(1)).join(', ')}] রিটার্ন করেছে।`;
+        stopAllAnimations();
+        return false;
+      }
+      highlightStep2Line(4);
+      const res = wVal * X[step2Idx] + bVal;
+      step2Preds[step2Idx] = res;
+      document.getElementById('step2LoopBadge').textContent = `i = ${step2Idx}`;
+      document.getElementById('step2Explain').innerHTML = `<strong>i = ${step2Idx}:</strong> pred_list[${step2Idx}] = ${wVal} × ${X[step2Idx]} + ${bVal} = <strong style="color:var(--emerald)">${res.toFixed(1)}k</strong>`;
+      renderStep2Visuals();
+      return true;
+    }
+
+    document.getElementById('btnStep2Reset').onclick = resetStep2;
+    document.getElementById('btnStep2Next').onclick = () => {
+      stopAllAnimations();
+      advanceStep2();
+    };
+    document.getElementById('btnStep2Play').onclick = () => {
+      resetStep2();
+      highlightStep2Line(2);
+      regInterval(() => {
+        advanceStep2();
+      }, 800);
+    };
+    document.getElementById('step2W').oninput = resetStep2;
+    document.getElementById('step2B').oninput = resetStep2;
+
+    // ================= 7. STEP 3: MANUAL TUNING =================
+    function updateStep3() {
+      const wVal = parseFloat(document.getElementById('step3W').value);
+      const bVal = parseFloat(document.getElementById('step3B').value);
+      document.getElementById('step3WVal').textContent = wVal.toFixed(1);
+      document.getElementById('step3BVal').textContent = bVal.toFixed(1);
+
+      const c = getCanvasCtx('canvasStep3', 320);
+      if (!c) return;
+      const { ctx, w, h } = c;
+      const { toX, toY } = drawAxes(ctx, w, h, { l: 48, r: 20, t: 20, b: 38 }, 'অভিজ্ঞতা (X)', 'বেতন (y)', 0, 8, -10, 95);
+
+      // Red prediction line
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(toX(0), toY(predict(0, wVal, bVal)));
+      ctx.lineTo(toX(8), toY(predict(8, wVal, bVal)));
+      ctx.stroke();
+
+      let html = '';
+      const preds = [];
+      for (let i = 0; i < M; i++) {
+        const p = predict(X[i], wVal, bVal);
+        preds.push(p.toFixed(1));
+        const err = p - Y[i];
+        html += `<tr><td>${X[i]}</td><td>${Y[i]}</td><td class="font-mono" style="color:var(--cyan)">${p.toFixed(1)}</td><td class="font-mono" style="color:${Math.abs(err) < 0.01 ? 'var(--emerald)' : 'var(--rose)'}">${err.toFixed(1)}</td></tr>`;
+
+        // Vertical error bar
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.8)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(toX(X[i]), toY(Y[i])); ctx.lineTo(toX(X[i]), toY(p)); ctx.stroke();
+        ctx.restore();
+
+        // Actual blue dot
+        ctx.beginPath(); ctx.arc(toX(X[i]), toY(Y[i]), 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8'; ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+
+      const cost = computeCost(wVal, bVal);
+      document.getElementById('step3TableBody').innerHTML = html;
+      document.getElementById('step3PrintOut').textContent = `predictions = [${preds.join(', ')}]\nCost J(${wVal}, ${bVal}) = ${cost.toFixed(2)}`;
+
+      const box = document.getElementById('step3CaseText');
+      if (cost < 0.01) {
+        box.className = 'callout';
+        box.innerHTML = '🎉 <strong>পারফেক্ট ফিট (Best Fit)!</strong> w=10, b=5 হলে রেখাটি প্রতিটি বিন্দুর ওপর দিয়ে যায় এবং Cost = 0.00!';
+      } else if (wVal === 0 && bVal === 0) {
+        box.className = 'callout danger';
+        box.innerHTML = '<strong>কেস ১ (w=0, b=0):</strong> ফ্ল্যাট লাইন শূন্যে শুয়ে আছে — কোনো ডেটার সাথেই মিলছে না।';
+      } else if (wVal === 1 && bVal === 0) {
+        box.className = 'callout warn';
+        box.innerHTML = '<strong>কেস ২ (w=1, b=0):</strong> ঢাল খুব কম, রেখাটি আসল ডেটার অনেক নিচে।';
+      } else {
+        box.className = 'callout warn';
+        box.innerHTML = `বর্তমান Cost = <strong>${cost.toFixed(2)}</strong>। সেরা ফিট পেতে w=10, b=5 চেষ্টা করুন।`;
+      }
+    }
+
+    document.getElementById('step3W').oninput = updateStep3;
+    document.getElementById('step3B').oninput = updateStep3;
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.getElementById('step3W').value = btn.dataset.w;
+        document.getElementById('step3B').value = btn.dataset.b;
+        updateStep3();
+      };
+    });
+
+    // ================= 8. STEP 4: COST FUNCTION & ERROR SQUARES =================
+    let step4VisibleSq = 5;
+
+    function updateStep4() {
+      const wVal = parseFloat(document.getElementById('step4W').value);
+      const bVal = parseFloat(document.getElementById('step4B').value);
+      document.getElementById('step4WVal').textContent = wVal.toFixed(1);
+      document.getElementById('step4BVal').textContent = bVal.toFixed(1);
+
+      const c = getCanvasCtx('canvasStep4', 320);
+      if (!c) return;
+      const { ctx, w, h } = c;
+      const { toX, toY } = drawAxes(ctx, w, h, { l: 48, r: 20, t: 20, b: 38 }, 'অভিজ্ঞতা (X)', 'বেতন (y)', 0, 8, 0, 95);
+
+      // Prediction line
+      ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(toX(0), toY(predict(0, wVal, bVal)));
+      ctx.lineTo(toX(8), toY(predict(8, wVal, bVal)));
+      ctx.stroke();
+
+      let rowsHtml = '';
+      let sumSq = 0;
+      for (let i = 0; i < M; i++) {
+        const p = predict(X[i], wVal, bVal);
+        const err = p - Y[i];
+        const sq = err * err;
+        sumSq += sq;
+        rowsHtml += `<tr class="${i === step4VisibleSq - 1 && step4VisibleSq < 5 ? 'highlight-row' : ''}"><td>${i}</td><td>${X[i]}</td><td>${Y[i]}</td><td class="font-mono">${p.toFixed(1)}</td><td class="font-mono">${err.toFixed(1)}</td><td class="font-mono" style="color:var(--rose)">${sq.toFixed(1)}</td></tr>`;
+
+        const px = toX(X[i]);
+        const pyActual = toY(Y[i]);
+        const pyPred = toY(p);
+
+        if (i < step4VisibleSq) {
+          const side = Math.abs(pyActual - pyPred);
+          const topY = Math.min(pyActual, pyPred);
+          ctx.fillStyle = 'rgba(251, 113, 133, 0.22)';
+          ctx.strokeStyle = 'rgba(251, 113, 133, 0.85)';
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(px, topY, Math.min(side, 72), side);
+          ctx.strokeRect(px, topY, Math.min(side, 72), side);
+        }
+
+        ctx.beginPath(); ctx.arc(px, pyActual, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8'; ctx.fill();
+      }
+
+      const mse = sumSq / (2 * M);
+      document.getElementById('step4TableBody').innerHTML = rowsHtml;
+      const banner = document.getElementById('step4CostBanner');
+      banner.className = mse < 0.01 ? 'callout' : 'callout warn';
+      banner.textContent = `মোট error² = ${sumSq.toFixed(1)}  |  Cost J(${wVal}, ${bVal}) = ${sumSq.toFixed(1)} / (2×5) = ${mse.toFixed(2)}`;
+    }
+
+    document.getElementById('step4W').oninput = () => { step4VisibleSq = 5; updateStep4(); };
+    document.getElementById('step4B').oninput = () => { step4VisibleSq = 5; updateStep4(); };
+    document.getElementById('btnStep4Best').onclick = () => {
+      stopAllAnimations();
+      document.getElementById('step4W').value = 10;
+      document.getElementById('step4B').value = 5;
+      step4VisibleSq = 5;
+      updateStep4();
+    };
+    document.getElementById('btnStep4Anim').onclick = () => {
+      stopAllAnimations();
+      step4VisibleSq = 0;
+      updateStep4();
+      regInterval(() => {
+        step4VisibleSq++;
+        updateStep4();
+        if (step4VisibleSq >= M) stopAllAnimations();
+      }, 600);
+    };
+
+    // ================= 9. STEP 5: U-CURVE VISUALIZATION =================
+    let step5WideRange = false;
+
+    function updateStep5() {
+      const wSlider = document.getElementById('step5W');
+      const wVal = parseFloat(wSlider.value);
+      const bFixed = 0; // Matches notebook loop: compute_cost(X, y, w=i, b=0)
+      const cost = computeCost(wVal, bFixed);
+      document.getElementById('step5WVal').textContent = `w = ${wVal.toFixed(1)} | Cost J(w) = ${cost.toFixed(2)}`;
+
+      const minW = step5WideRange ? -100 : -20;
+      const maxW = step5WideRange ? 100 : 40;
+      const maxC = step5WideRange ? 150000 : 12000;
+
+      // Left: Cost Curve
+      const c1 = getCanvasCtx('canvasStep5Cost', 280);
+      if (c1) {
+        const { ctx, w, h } = c1;
+        const { toX, toY } = drawAxes(ctx, w, h, { l: 56, r: 18, t: 18, b: 36 }, 'Weight (w)', 'Cost J(w)', minW, maxW, 0, maxC);
+        ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        const step = step5WideRange ? 2 : 0.5;
+        for (let ww = minW; ww <= maxW; ww += step) {
+          const cc = Math.min(computeCost(ww, bFixed), maxC);
+          if (ww === minW) ctx.moveTo(toX(ww), toY(cc)); else ctx.lineTo(toX(ww), toY(cc));
+        }
+        ctx.stroke();
+
+        // Glowing ball
+        const bx = toX(wVal), by = toY(Math.min(cost, maxC));
+        ctx.beginPath(); ctx.arc(bx, by, 12, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(251, 113, 133, 0.32)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(bx, by, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#fb7185'; ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      }
+
+      // Right: Live Line y = w*x
+      const c2 = getCanvasCtx('canvasStep5Line', 280);
+      if (c2) {
+        const { ctx, w, h } = c2;
+        const { toX, toY } = drawAxes(ctx, w, h, { l: 48, r: 18, t: 18, b: 36 }, 'অভিজ্ঞতা (X)', 'বেতন (y)', 0, 8, -40, 140);
+        ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(toX(0), toY(0));
+        ctx.lineTo(toX(8), toY(Math.max(-40, Math.min(140, wVal * 8))));
+        ctx.stroke();
+
+        for (let i = 0; i < M; i++) {
+          ctx.beginPath(); ctx.arc(toX(X[i]), toY(Y[i]), 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#38bdf8'; ctx.fill();
+        }
+      }
+    }
+
+    document.getElementById('step5W').oninput = updateStep5;
+    document.getElementById('btnStep5Min').onclick = () => {
+      stopAllAnimations();
+      document.getElementById('step5W').value = 11; // Closest integer to optimal w (~10.95 when b=0)
+      updateStep5();
+    };
+    document.getElementById('btnStep5Range').onclick = () => {
+      stopAllAnimations();
+      step5WideRange = !step5WideRange;
+      const sl = document.getElementById('step5W');
+      sl.min = step5WideRange ? -100 : -20;
+      sl.max = step5WideRange ? 100 : 40;
+      sl.step = step5WideRange ? 2 : 1;
+      sl.value = 0;
+      updateStep5();
+    };
+    document.getElementById('btnStep5Scan').onclick = () => {
+      stopAllAnimations();
+      const sl = document.getElementById('step5W');
+      let val = parseFloat(sl.min);
+      const maxVal = parseFloat(sl.max);
+      const inc = step5WideRange ? 4 : 1;
+      regInterval(() => {
+        sl.value = val;
+        updateStep5();
+        val += inc;
+        if (val > maxVal) stopAllAnimations();
+      }, 55);
+    };
+
+    // ================= 10. STEP 6: GRADIENT & TANGENT LINE =================
+    function updateStep6() {
+      const wVal = parseFloat(document.getElementById('step6W').value);
+      const bFixed = 5;
+      const cost = computeCost(wVal, bFixed);
+      const { dw, db } = computeGradient(wVal, bFixed);
+
+      document.getElementById('step6WVal').textContent = `w = ${wVal.toFixed(1)}`;
+      document.getElementById('step6DjDw').textContent = dw.toFixed(2);
+      document.getElementById('step6DjDb').textContent = db.toFixed(2);
+
+      const dirBox = document.getElementById('step6DirectionBox');
+      if (Math.abs(dw) < 0.01) {
+        dirBox.className = 'callout';
+        dirBox.innerHTML = '🎯 <strong>সর্বনিম্ন বিন্দুতে পৌঁছেছো! ✓</strong> (dj_dw = 0.00)';
+      } else if (dw < 0) {
+        dirBox.className = 'callout danger';
+        dirBox.innerHTML = `<strong>ঢাল ঋণাত্মক (-)</strong> → w বাড়াতে হবে (ডানে যাও) →`;
+      } else {
+        dirBox.className = 'callout warn';
+        dirBox.innerHTML = `<strong>ঢাল ধনাত্মক (+)</strong> → w কমাতে হবে (বামে যাও) ←`;
+      }
+
+      const c = getCanvasCtx('canvasStep6', 320);
+      if (!c) return;
+      const { ctx, w, h } = c;
+      const { toX, toY } = drawAxes(ctx, w, h, { l: 52, r: 18, t: 18, b: 36 }, 'Weight (w)', 'Cost J(w)', 0, 20, 0, 1300);
+
+      // Curve
+      ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let ww = 0; ww <= 20; ww += 0.5) {
+        const cc = computeCost(ww, bFixed);
+        if (ww === 0) ctx.moveTo(toX(ww), toY(cc)); else ctx.lineTo(toX(ww), toY(cc));
+      }
+      ctx.stroke();
+
+      // Tangent line
+      const x1 = wVal - 3, x2 = wVal + 3;
+      const y1 = cost + dw * (x1 - wVal);
+      const y2 = cost + dw * (x2 - wVal);
+      ctx.save();
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(toX(x1), toY(y1)); ctx.lineTo(toX(x2), toY(y2)); ctx.stroke();
+      ctx.restore();
+
+      // Point
+      ctx.beginPath(); ctx.arc(toX(wVal), toY(cost), 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#fb7185'; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    document.getElementById('step6W').oninput = updateStep6;
+
+    // ================= 11. STEP 7: LIVE GRADIENT DESCENT SIMULATOR =================
+    let gdRunning = false;
+    let gdState = { iter: 0, w: 0, b: 0, history: [], logs: [], diverged: false };
+
+    function resetGD() {
+      stopAllAnimations();
+      const c0 = computeCost(0, 0);
+      gdState = {
+        iter: 0, w: 0, b: 0, diverged: false,
+        history: [{ i: 0, c: c0 }],
+        logs: [`[শুরু] w: 0.0000, b: 0.0000, Initial Cost: ${c0.toFixed(4)}`]
+      };
+      renderGD();
+    }
+
+    function performGDSteps(stepsCount) {
+      if (gdState.diverged) return;
+      const alpha = parseFloat(document.getElementById('gdAlpha').value);
+
+      for (let k = 0; k < stepsCount; k++) {
+        const { dw, db } = computeGradient(gdState.w, gdState.b);
+        gdState.w = gdState.w - alpha * dw;
+        gdState.b = gdState.b - alpha * db;
+        const c = computeCost(gdState.w, gdState.b);
+
+        if (!Number.isFinite(c) || !Number.isFinite(gdState.w) || c > 1e10) {
+          gdState.diverged = true;
+          gdState.logs.push(`💥 [ওভারশুট!] alpha=${alpha} অনেক বড় হওয়ায় Cost বিস্ফোরিত হয়েছে!`);
+          stopAllAnimations();
+          break;
+        }
+
+        if (gdState.iter === 0 || gdState.iter % 100 === 0 || stepsCount === 1) {
+          gdState.logs.push(`Iteration ${gdState.iter}: Cost ${c.toFixed(4)}, w: ${gdState.w.toFixed(4)}, b: ${gdState.b.toFixed(4)}`);
+          if (gdState.logs.length > 80) gdState.logs.shift();
+        }
+
+        gdState.iter++;
+        gdState.history.push({ i: gdState.iter, c });
+        if (gdState.history.length > 160) gdState.history.shift();
+      }
+      renderGD();
+    }
+
+    function renderGD() {
+      const c = computeCost(gdState.w, gdState.b);
+      const { dw, db } = computeGradient(gdState.w, gdState.b);
+      const safeFmt = (v, d = 4) => (Number.isFinite(v) && Math.abs(v) < 1e9) ? v.toFixed(d) : 'Overflow!';
+
+      document.getElementById('gdIter').textContent = gdState.iter;
+      document.getElementById('gdW').textContent = safeFmt(gdState.w, 4);
+      document.getElementById('gdB').textContent = safeFmt(gdState.b, 4);
+      document.getElementById('gdCost').textContent = safeFmt(c, 4);
+      document.getElementById('gdDw').textContent = safeFmt(dw, 3);
+      document.getElementById('gdDb').textContent = safeFmt(db, 3);
+
+      const term = document.getElementById('gdTerminal');
+      term.innerHTML = gdState.logs.map(l => `<div>${l}</div>`).join('');
+      term.scrollTop = term.scrollHeight;
+
+      // 1. Best-Fit Line Canvas
+      const c1 = getCanvasCtx('canvasGdLine', 240);
+      if (c1) {
+        const { ctx, w, h } = c1;
+        const { toX, toY } = drawAxes(ctx, w, h, { l: 42, r: 12, t: 14, b: 32 }, 'X', 'y', 0, 8, 0, 90);
+        if (Number.isFinite(gdState.w) && Number.isFinite(gdState.b) && Math.abs(gdState.w) < 1000) {
+          ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(toX(0), toY(Math.max(-50, Math.min(150, predict(0, gdState.w, gdState.b)))));
+          ctx.lineTo(toX(8), toY(Math.max(-50, Math.min(150, predict(8, gdState.w, gdState.b)))));
+          ctx.stroke();
+        }
+        for (let i = 0; i < M; i++) {
+          ctx.beginPath(); ctx.arc(toX(X[i]), toY(Y[i]), 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#38bdf8'; ctx.fill();
+        }
+      }
+
+      // 2. Cost U-Curve Canvas
+      const c2 = getCanvasCtx('canvasGdCurve', 240);
+      if (c2) {
+        const { ctx, w, h } = c2;
+        const { toX, toY } = drawAxes(ctx, w, h, { l: 46, r: 12, t: 14, b: 32 }, 'w', 'Cost', -5, 25, 0, 2600);
+        ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let ww = -5; ww <= 25; ww += 0.5) {
+          const cc = computeCost(ww, 5);
+          if (ww === -5) ctx.moveTo(toX(ww), toY(cc)); else ctx.lineTo(toX(ww), toY(cc));
+        }
+        ctx.stroke();
+
+        if (Number.isFinite(gdState.w) && Number.isFinite(c) && gdState.w >= -5 && gdState.w <= 25) {
+          ctx.beginPath(); ctx.arc(toX(gdState.w), toY(Math.min(c, 2600)), 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#34d399'; ctx.fill();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+      }
+
+      // 3. Learning Curve Canvas
+      const c3 = getCanvasCtx('canvasGdLearning', 240);
+      if (c3) {
+        const { ctx, w, h } = c3;
+        const minI = gdState.history[0].i;
+        const maxI = Math.max(minI + 20, gdState.history[gdState.history.length - 1].i);
+        const maxC = Math.max(10, ...gdState.history.map(p => Number.isFinite(p.c) ? Math.min(p.c, 2000) : 2000));
+        const { toX, toY } = drawAxes(ctx, w, h, { l: 46, r: 12, t: 14, b: 32 }, 'Iteration', 'Cost', minI, maxI, 0, maxC);
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        gdState.history.forEach((pt, idx) => {
+          const px = toX(pt.i);
+          const py = toY(Number.isFinite(pt.c) ? Math.min(pt.c, maxC) : maxC);
+          if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      }
+    }
+
+    document.getElementById('btnGdReset').onclick = resetGD;
+    document.getElementById('btnGdStep1').onclick = () => {
+      stopAllAnimations();
+      performGDSteps(1);
+    };
+    document.getElementById('btnGdPlay').onclick = () => {
+      if (gdRunning) {
+        stopAllAnimations();
+      } else {
+        if (gdState.diverged) resetGD();
+        gdRunning = true;
+        document.getElementById('btnGdPlay').textContent = '⏸️ থামান';
+        const loop = () => {
+          if (!gdRunning) return;
+          const speed = parseInt(document.getElementById('gdSpeed').value, 10) || 10;
+          performGDSteps(speed);
+          if (gdRunning && gdState.iter < 10000) {
+            regTimeout(() => regRAF(loop), 60);
+          } else {
+            stopAllAnimations();
+          }
+        };
+        regRAF(loop);
+      }
+    };
+
+    // ================= 12. STEP 8: FINAL SALARY PREDICTOR =================
+    function updateStep8() {
+      const xNew = parseFloat(document.getElementById('step8X').value);
+      const yPred = 10 * xNew + 5;
+      document.getElementById('step8XVal').textContent = `${xNew.toFixed(1)} বছর`;
+      document.getElementById('step8FormulaOut').textContent = `10 × ${xNew.toFixed(1)} + 5 = ${yPred.toFixed(2)} হাজার টাকা`;
+      document.getElementById('step8CodeOut').textContent =
+`x_new = ${xNew.toFixed(1)}
+prediction = 10.0 * x_new + 5.0
+print(f"Predicted salary for {x_new} years: {prediction:0.2f}k")
+# Output: Predicted salary for ${xNew.toFixed(1)} years: ${yPred.toFixed(2)}k`;
+
+      const c = getCanvasCtx('canvasStep8', 320);
+      if (!c) return;
+      const { ctx, w, h } = c;
+      const { toX, toY } = drawAxes(ctx, w, h, { l: 50, r: 22, t: 20, b: 38 }, 'অভিজ্ঞতা (বছর)', 'বেতন (হাজার টাকা)', 0, 16, 0, 170);
+
+      // Best fit line
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(toX(0), toY(5)); ctx.lineTo(toX(16), toY(165)); ctx.stroke();
+
+      // Training points
+      for (let i = 0; i < M; i++) {
+        ctx.beginPath(); ctx.arc(toX(X[i]), toY(Y[i]), 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8'; ctx.fill();
+      }
+
+      // Lookup lines
+      const px = toX(xNew), py = toY(yPred);
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(px, toY(0)); ctx.lineTo(px, py); ctx.lineTo(toX(0), py); ctx.stroke();
+      ctx.restore();
+
+      // Highlighted point
+      ctx.beginPath(); ctx.arc(px, py, 12, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.3)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#fbbf24'; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold 12px monospace';
+      ctx.textAlign = xNew > 11 ? 'right' : 'left';
+      ctx.fillText(`(${xNew.toFixed(1)}, ${yPred.toFixed(1)}k)`, xNew > 11 ? px - 12 : px + 12, py - 10);
+    }
+    document.getElementById('step8X').oninput = updateStep8;
+
+    // ================= 13. STEP 9: 5 BANGLA QUIZZES =================
+    const QUIZ_DATA = [
+      {
+        q: '১. সরলরেখার সমীকরণ f(x) = wx + b-তে w (Weight) এবং b (Bias) কী বোঝায়?',
+        opts: ['w = রেখার ঢাল (Slope), b = y-ছেদক (শুরুর মান)', 'w = বেতন, b = অভিজ্ঞতা', 'w = ডেটার সংখ্যা, b = এরর', 'দুটোই সবসময় শূন্য থাকে'],
+        ans: 0,
+        exp: 'সঠিক! w রেখার ঢাল (কতটা খাড়া) নিয়ন্ত্রণ করে এবং b হলো y-অক্ষের শুরুর মান।'
+      },
+      {
+        q: '২. Cost Function (MSE) এর ফর্মুলায় কেন 2m দিয়ে ভাগ করা হয়?',
+        opts: ['কোড বড় করার জন্য', 'ডেরিভেটিভ (গ্রেডিয়েন্ট) বের করার সময় ২ আর ২ কাটাকাটি সহজ করার জন্য', 'এরর দ্বিগুণ করার জন্য', 'গ্রাফের রঙ বদলানোর জন্য'],
+        ans: 1,
+        exp: 'সঠিক! error²-এর ডেরিভেটিভ নিলে সামনে ২ আসে, যা 2m-এর ২-এর সাথে কাটাকাটি হয়ে ফর্মুলা সহজ করে।'
+      },
+      {
+        q: '৩. U-আকৃতির কস্ট কার্ভের একদম নিচের তলানিতে কী ঘটে?',
+        opts: ['কস্ট সর্বোচ্চ হয়', 'কস্ট সর্বনিম্ন হয় এবং ঢাল (dj_dw) শূন্যের কাছাকাছি হয়', 'w-এর মান অসীম হয়', 'মডেল কাজ করা বন্ধ করে দেয়'],
+        ans: 1,
+        exp: 'সঠিক! U-কার্ভের তলানিতেই ভুল সবচেয়ে কম এবং সেখানে স্পর্শকের ঢাল (Gradient) ০ হয়।'
+      },
+      {
+        q: '৪. গ্রেডিয়েন্ট ডিসেন্টে লার্নিং রেট (alpha) অনেক বেশি বড় (যেমন 0.09) দিলে কী হতে পারে?',
+        opts: ['খুব দ্রুত সঠিক উত্তর আসে', 'বলটি তলানি টপকে ওভারশুট বা বিস্ফোরিত হতে পারে', 'কোনো পরিবর্তন হয় না', 'ডেটাসেট মুছে যায়'],
+        ans: 1,
+        exp: 'সঠিক! alpha খুব বড় হলে প্রতিটি স্টেপ বিশাল হয়ে যায়, ফলে সর্বনিম্ন বিন্দু টপকে Cost বাড়তে থাকে।'
+      },
+      {
+        q: '৫. আমাদের ফাইনাল মডেল (w = 10, b = 5) অনুযায়ী ২ বছরের অভিজ্ঞতার (x_new = 2) বেতন কত হবে?',
+        opts: ['15.00k টাকা', '20.00k টাকা', '25.00k টাকা', '30.00k টাকা'],
+        ans: 2,
+        exp: 'সঠিক! f(2) = 10 × 2 + 5 = 25.00k (২৫ হাজার টাকা)।'
+      }
+    ];
+
+    let quizScore = 0;
+    function initQuiz() {
+      quizScore = 0;
+      document.getElementById('quizScore').textContent = '0 / 5';
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = '';
+
+      QUIZ_DATA.forEach((item, qIdx) => {
+        const div = document.createElement('div');
+        div.className = 'quiz-item';
+        div.innerHTML = `
+          <div class="quiz-q">${item.q}</div>
+          <div class="quiz-opts">
+            ${item.opts.map((opt, oIdx) => `<button class="quiz-opt" data-q="${qIdx}" data-o="${oIdx}">${opt}</button>`).join('')}
+          </div>
+          <div class="quiz-exp" id="qExp-${qIdx}"></div>
+        `;
+        container.appendChild(div);
+      });
+
+      container.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.onclick = () => {
+          const qIdx = parseInt(btn.dataset.q, 10);
+          const oIdx = parseInt(btn.dataset.o, 10);
+          const item = QUIZ_DATA[qIdx];
+          const siblings = container.querySelectorAll(`.quiz-opt[data-q="${qIdx}"]`);
+          siblings.forEach(b => b.disabled = true);
+
+          const expBox = document.getElementById(`qExp-${qIdx}`);
+          expBox.style.display = 'block';
+          if (oIdx === item.ans) {
+            btn.classList.add('correct');
+            quizScore++;
+            document.getElementById('quizScore').textContent = `${quizScore} / 5`;
+            expBox.className = 'quiz-exp callout';
+            expBox.textContent = '✅ ' + item.exp;
+          } else {
+            btn.classList.add('wrong');
+            siblings[item.ans].classList.add('correct');
+            expBox.className = 'quiz-exp callout danger';
+            expBox.textContent = '❌ ভুল উত্তর! ' + item.exp;
+          }
+        };
+      });
+    }
+    document.getElementById('btnQuizReset').onclick = initQuiz;
+
+    // ================= 14. REDRAW & INITIALIZATION =================
+    function redrawCurrentStep() {
+      if (currentStep === 1) drawStep1(false);
+      if (currentStep === 2) renderStep2Visuals();
+      if (currentStep === 3) updateStep3();
+      if (currentStep === 4) updateStep4();
+      if (currentStep === 5) updateStep5();
+      if (currentStep === 6) updateStep6();
+      if (currentStep === 7) renderGD();
+      if (currentStep === 8) updateStep8();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderStepPills();
+      resetStep2();
+      resetGD();
+      initQuiz();
+      goToStep(1);
+    });
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => redrawCurrentStep(), 100);
+    });
+  </script>
+</body>
+</html>
